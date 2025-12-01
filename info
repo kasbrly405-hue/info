@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الاستبيان الشخصي</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        /* شاشة البداية */
+        #start-screen {
+            padding: 50px;
+            text-align: center;
+        }
+        
+        .school-info {
+            background: linear-gradient(90deg, #4CAF50, #2196F3);
+            color: white;
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .start-btn {
+            background: linear-gradient(90deg, #FF416C, #FF4B2B);
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            font-size: 1.5em;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: transform 0.3s;
+        }
+        
+        .start-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        /* شاشة الأسئلة */
+        #question-screen {
+            padding: 40px;
+            display: none;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 15px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            width: 4%;
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+        
+        .question-number {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .question-text {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 30px;
+            min-height: 80px;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 20px;
+            border: 3px solid #ddd;
+            border-radius: 15px;
+            font-size: 1.2em;
+            resize: none;
+            margin-bottom: 20px;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+        
+        .nav-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .prev-btn {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .next-btn {
+            background: #667eea;
+            color: white;
+        }
+        
+        .nav-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        /* شاشة الإرسال */
+        #submit-screen {
+            padding: 50px;
+            text-align: center;
+            display: none;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(90deg, #FF416C, #FF4B2B);
+            color: white;
+            border: none;
+            padding: 20px 60px;
+            font-size: 1.5em;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: transform 0.3s;
+        }
+        
+        /* شاشة التحميل */
+        #loading-screen {
+            padding: 50px;
+            text-align: center;
+            display: none;
+        }
+        
+        .loader {
+            width: 80px;
+            height: 80px;
+            border: 8px solid #f3f3f3;
+            border-top: 8px solid #667eea;
+            border-radius: 50%;
+            margin: 30px auto;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .countdown {
+            font-size: 3em;
+            color: #FF416C;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        
+        /* شاشة النتائج */
+        #result-screen {
+            padding: 40px;
+            display: none;
+        }
+        
+        .result-title {
+            text-align: center;
+            color: #333;
+            margin-bottom: 40px;
+        }
+        
+        .score-container {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .final-score {
+            font-size: 5em;
+            color: #fff;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            margin: 20px 0;
+        }
+        
+        .stars {
+            font-size: 3em;
+            color: #FFD700;
+            margin: 15px 0;
+        }
+        
+        /* شاشة النهاية */
+        #final-screen {
+            padding: 40px;
+            text-align: center;
+            display: none;
+        }
+        
+        .developer-box {
+            background: #333;
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            margin-top: 30px;
+        }
+        
+        .developer-name {
+            color: #4CAF50;
+            font-size: 2em;
+            margin: 15px 0;
+        }
+        
+        .made-by {
+            background: linear-gradient(90deg, #FF416C, #FF4B2B);
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        
+        /* إخفاء العناصر */
+        .hidden {
+            display: none;
+        }
+        
+        .show {
+            display: block;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 15px;
+            }
+            
+            #start-screen, #question-screen, #submit-screen, #result-screen, #final-screen {
+                padding: 20px;
+            }
+            
+            .question-text {
+                font-size: 1.4em;
+            }
+            
+            textarea {
+                height: 120px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- شاشة البداية -->
+        <div id="start-screen" class="screen">
+            <div class="school-info">
+                <h1>مدرسة الاستقامة</h1>
+                <h2>الصف الثاني متوسط - شعبة ب</h2>
+                <p>الاستبيان الشخصي للطالب</p>
+            </div>
+            
+            <div style="font-size: 1.2em; color: #666; margin: 30px 0;">
+                <p>🎯 هذا الاستبيان يتكون من 25 سؤالاً شخصياً</p>
+                <p>📝 ستتمكن من الإجابة على كل سؤال في صفحة منفصلة</p>
+                <p>⏱️ بعد الإنهاء، ستحصل على تقييمك الشخصي</p>
+            </div>
+            
+            <button class="start-btn" onclick="startQuiz()">
+                بدء الاستبيان 🚀
+            </button>
+        </div>
+        
+        <!-- شاشة الأسئلة -->
+        <div id="question-screen" class="screen">
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            
+            <div class="question-number" id="q-number">سؤال 1 من 25</div>
+            <div class="question-text" id="question">ما هو اسمك الكامل؟</div>
+            
+            <textarea id="answer" placeholder="اكتب إجابتك هنا..." autofocus></textarea>
+            
+            <div class="buttons">
+                <button class="nav-btn prev-btn" onclick="prevQuestion()" id="prev-btn">السابق</button>
+                <button class="nav-btn next-btn" onclick="nextQuestion()" id="next-btn">التالي</button>
+            </div>
+        </div>
+        
+        <!-- شاشة الإرسال -->
+        <div id="submit-screen" class="screen">
+            <h1 style="color: #333; margin-bottom: 30px;">🎉 مبروك! لقد أكملت جميع الأسئلة</h1>
+            <p style="font-size: 1.3em; color: #666; margin-bottom: 20px;">يمكنك الآن إرسال إجاباتك للحصول على التقييم</p>
+            
+            <button class="submit-btn" onclick="submitAnswers()">
+                إرسال الإجابات 📤
+            </button>
+        </div>
+        
+        <!-- شاشة التحميل -->
+        <div id="loading-screen" class="screen">
+            <h1 style="color: #333; margin-bottom: 30px;">🎯 جارٍ تحليل إجاباتك</h1>
+            <div class="loader"></div>
+            <div class="countdown" id="countdown">10</div>
+            <p style="font-size: 1.2em; color: #666;">جاري حساب التقييم النهائي...</p>
+        </div>
+        
+        <!-- شاشة النتائج -->
+        <div id="result-screen" class="screen">
+            <h1 class="result-title">📊 نتائج تقييمك</h1>
+            
+            <div class="score-container">
+                <h2 style="color: white;">التقييم النهائي</h2>
+                <div class="final-score" id="final-score">10/10</div>
+                <div class="stars" id="stars">★★★★★</div>
+                <p style="color: white; font-size: 1.2em;">ممتاز! إجاباتك رائعة</p>
+            </div>
+            
+            <button class="submit-btn" onclick="showFinalScreen()" style="background: linear-gradient(90deg, #4CAF50, #2E7D32);">
+                المتابعة إلى الصفحة النهائية →
+            </button>
+        </div>
+        
+        <!-- شاشة النهاية -->
+        <div id="final-screen" class="screen">
+            <h1 style="color: #333; margin-bottom: 30px;">🎓 شكراً لك!</h1>
+            
+            <div style="background: #e8f5e9; padding: 30px; border-radius: 20px; margin-bottom: 30px;">
+                <h2 style="color: #2E7D32;">ملاحظات الموقع:</h2>
+                <p style="font-size: 1.2em; line-height: 1.8; margin-top: 15px;">
+                    هذا الموقع تم تصميمه خصيصاً لطلاب الصف الثاني متوسط.
+                    يساعد الطلاب على التعبير عن أنفسهم والتعرف على شخصياتهم.
+                    نأمل أن يكون مفيداً ويعجب جميع الطلاب.
+                </p>
+            </div>
+            
+            <div class="developer-box">
+                <h3>🛠️ معلومات المطور</h3>
+                <div class="developer-name">مصطفى محمد جمهور</div>
+                <p>مطور واجهات ويب وخبير برمجة</p>
+                <p>📧 kasbrly405@gmail.com | مصطفى محمد جمهور مدرسه الاستقامه</p>
+                
+                <div class="made-by">
+                    <p>📅 سنة التصنيع: 2024</p>
+                    <p>© جميع الحقوق محفوظة</p>
+                </div>
+                
+                <p style="margin-top: 20px; color: #ddd;">"نحو تعليم تفاعلي وتقنية مبتكرة"</p>
+            </div>
+            
+            <button class="start-btn" onclick="restartQuiz()" style="margin-top: 30px; background: linear-gradient(90deg, #667eea, #764ba2);">
+                إعادة الاختبار من جديد 🔄
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // الأسئلة
+        const questions = [
+            "ما هو اسمك الكامل؟",
+            "ما هي هوايتك المفضلة؟",
+            "ما هو لونك المفضل؟",
+            "ما هو طعامك المفضل؟",
+            "ما هو فيلمك أو مسلسلك المفضل؟",
+            "ما هي مادتك الدراسية المفضلة؟",
+            "من هو معلمك المفضل ولماذا؟",
+            "ما هو أكبر حلم لديك؟",
+            "ماذا تريد أن تصبح في المستقبل؟",
+            "ما هي لعبتك المفضلة؟",
+            "ما هو كتابك المفضل؟",
+            "ما هو أفضل يوم في حياتك؟",
+            "ما هي أفضل رحلة قمت بها؟",
+            "من هو قدوتك في الحياة؟",
+            "ما هو الموسيقى المفضلة لديك؟",
+            "ما هي أفضل ذكرى في المدرسة؟",
+            "ما هو أفضل صديق لديك؟",
+            "ما هي أفضل عطلة بالنسبة لك؟",
+            "ما هو أفضل هدية تلقيتها؟",
+            "ما هو الشيء الذي تخاف منه؟",
+            "ما هو الشيء الذي يجعلك سعيداً؟",
+            "ما هو أفضل إنجاز لك؟",
+            "ما هو الشيء الذي تود تعلمه؟",
+            "ما هي العادة التي تريد التخلص منها؟",
+            "ما هي الكلمة التي تصفك؟"
+        ];
+        
+        // إجابات المستخدم
+        let answers = new Array(questions.length).fill("");
+        let currentQuestion = 0;
+        
+        // عناصر DOM
+        const screens = document.querySelectorAll('.screen');
+        const progressBar = document.getElementById('progress');
+        const qNumber = document.getElementById('q-number');
+        const questionText = document.getElementById('question');
+        const answerTextarea = document.getElementById('answer');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const countdownEl = document.getElementById('countdown');
+        const finalScoreEl = document.getElementById('final-score');
+        const starsEl = document.getElementById('stars');
+        
+        // بدء الاختبار
+        function startQuiz() {
+            showScreen('question-screen');
+            updateQuestion();
+        }
+        
+        // عرض الشاشة المحددة
+        function showScreen(screenId) {
+            screens.forEach(screen => {
+                screen.style.display = 'none';
+            });
+            document.getElementById(screenId).style.display = 'block';
+        }
+        
+        // تحديث السؤال الحالي
+        function updateQuestion() {
+            // تحديث رقم السؤال
+            qNumber.textContent = `سؤال ${currentQuestion + 1} من ${questions.length}`;
+            
+            // تحديث نص السؤال
+            questionText.textContent = questions[currentQuestion];
+            
+            // تحديث الإجابة الحالية
+            answerTextarea.value = answers[currentQuestion];
+            
+            // تحديث شريط التقدم
+            const progressPercent = ((currentQuestion + 1) / questions.length) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+            
+            // التحكم في أزرار السابق والتالي
+            prevBtn.disabled = currentQuestion === 0;
+            nextBtn.textContent = currentQuestion === questions.length - 1 ? 'إنهاء' : 'التالي';
+            
+            // التركيز على حقل الإجابة
+            answerTextarea.focus();
+        }
+        
+        // حفظ الإجابة الحالية
+        function saveAnswer() {
+            answers[currentQuestion] = answerTextarea.value;
+        }
+        
+        // الانتقال للسؤال التالي
+        function nextQuestion() {
+            saveAnswer();
+            
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                updateQuestion();
+            } else {
+                // إذا كان السؤال الأخير، انتقل لشاشة الإرسال
+                showScreen('submit-screen');
+            }
+        }
+        
+        // الانتقال للسؤال السابق
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                saveAnswer();
+                currentQuestion--;
+                updateQuestion();
+            }
+        }
+        
+        // إرسال الإجابات
+        function submitAnswers() {
+            saveAnswer();
+            showScreen('loading-screen');
+            
+            // بدء العد التنازلي
+            let countdown = 10;
+            countdownEl.textContent = countdown;
+            
+            const timer = setInterval(() => {
+                countdown--;
+                countdownEl.textContent = countdown;
+                
+                if (countdown <= 0) {
+                    clearInterval(timer);
+                    calculateResults();
+                }
+            }, 1000);
+        }
+        
+        // حساب النتائج
+        function calculateResults() {
+            // حساب التقييم بناءً على طول الإجابات
+            let score = 10; // الحد الأقصى 10
+            
+            // حساب متوسط طول الإجابات
+            let totalLength = 0;
+            let answeredQuestions = 0;
+            
+            answers.forEach(answer => {
+                if (answer.trim().length > 0) {
+                    totalLength += answer.length;
+                    answeredQuestions++;
+                }
+            });
+            
+            // إذا كانت هناك إجابات
+            if (answeredQuestions > 0) {
+                const avgLength = totalLength / answeredQuestions;
+                
+                // تقييم بناءً على طول الإجابات
+                if (avgLength < 10) score = 6;
+                else if (avgLength < 20) score = 7;
+                else if (avgLength < 30) score = 8;
+                else if (avgLength < 40) score = 9;
+                else score = 10;
+            } else {
+                score = 5; // إذا لم يجب على أي سؤال
+            }
+            
+            // عرض النتائج
+            finalScoreEl.textContent = `${score}/10`;
+            
+            // إظهار النجوم
+            const starCount = Math.ceil(score / 2);
+            starsEl.textContent = '★'.repeat(starCount) + '☆'.repeat(5 - starCount);
+            
+            showScreen('result-screen');
+        }
+        
+        // عرض الشاشة النهائية
+        function showFinalScreen() {
+            showScreen('final-screen');
+        }
+        
+        // إعادة الاختبار
+        function restartQuiz() {
+            currentQuestion = 0;
+            answers = new Array(questions.length).fill("");
+            showScreen('start-screen');
+        }
+        
+        // أحداث لوحة المفاتيح
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter' && event.ctrlKey) {
+                event.preventDefault();
+                nextQuestion();
+            } else if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                if (currentQuestion > 0) prevQuestion();
+            } else if (event.key === 'ArrowRight') {
+                event.preventDefault();
+                if (currentQuestion < questions.length - 1) nextQuestion();
+            }
+        });
+        
+        // التركيز على حقل الإجابة عند تحميل الصفحة
+        window.onload = function() {
+            if (answerTextarea) {
+                answerTextarea.focus();
+            }
+        };
+    </script>
+</body>
+</html>
